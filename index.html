@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="theme-color" content="#578f7e">
+    <title>Buna Café | Club de Beneficios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #578f7e;
+            --primary-2: #6ba896;
+            --primary-soft: #95c3b9;
+            --primary-hover: #46796a;
+            --glow: rgba(87, 143, 126, 0.28);
+            --accent: #e0a458;
+            --bg: #eaf0ee;
+            --surface: #FFFFFF;
+            --surface-2: #f4f7f6;
+            --text: #17211d;
+            --text-light: #5f6b66;
+            --text-faint: #9aa5a0;
+            --border: #e6ebe9;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            background:
+                radial-gradient(900px 500px at 15% -5%, rgba(149,195,185,0.45), transparent 55%),
+                linear-gradient(170deg, #f2f6f5, #e6edeb);
+        }
+
+        /* ====== SHELL ====== */
+        .app {
+            width: 100%;
+            max-width: 420px;
+            background: var(--surface);
+            border-radius: 26px;
+            box-shadow: 0 24px 60px -24px rgba(23,33,29,0.35), 0 2px 8px rgba(23,33,29,0.04);
+            overflow: hidden;
+            animation: rise 0.55s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes rise { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+
+        .view { display: none; animation: fade 0.35s ease both; }
+        .view.active { display: block; }
+        @keyframes fade { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+
+        /* ====== AUTH (login / registro) ====== */
+        .auth { padding: 40px 30px 34px; text-align: center; }
+        .brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 26px; }
+        .brand-mark {
+            width: 60px; height: 60px; border-radius: 20px; display: grid; place-items: center;
+            font-size: 30px; background: linear-gradient(145deg, var(--primary-soft), var(--primary));
+            box-shadow: 0 12px 24px -10px var(--glow);
+        }
+        .brand-name { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+        .brand-name span { color: var(--primary); }
+        .brand-tag { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); }
+
+        .auth-title { font-size: 19px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.3px; }
+        .auth-sub { font-size: 13.5px; color: var(--text-light); margin: 0 0 24px; }
+
+        .field { text-align: left; margin-bottom: 14px; }
+        .field > label { display:block; font-size: 12px; font-weight: 700; color: var(--text-light); margin-bottom: 6px; letter-spacing: 0.2px; }
+
+        input, select {
+            width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 13px;
+            font-size: 15px; font-family: inherit; color: var(--text); background: var(--surface-2);
+            transition: border-color .18s, box-shadow .18s, background .18s;
+        }
+        input::placeholder { color: var(--text-faint); }
+        input:focus, select:focus { outline:none; border-color: var(--primary-2); background:#fff; box-shadow: 0 0 0 4px var(--glow); }
+        select { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right: 32px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f6b66' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat:no-repeat; background-position:right 12px center;
+        }
+        .row { display:flex; gap: 10px; }
+        .row select { flex: 0 0 38%; }
+        .row input { flex: 1; }
+
+        .pin-field { position: relative; }
+        .pin-field input { padding-right: 46px; letter-spacing: 3px; }
+        .eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none;
+            cursor:pointer; padding:8px; font-size:16px; line-height:1; border-radius:9px; color:var(--text-faint); width:auto; margin:0; box-shadow:none; }
+        .eye:hover { background: var(--surface-2); }
+
+        .note { font-size: 11.5px; color: var(--text-faint); margin: -6px 0 14px; text-align:left; line-height:1.4; }
+
+        button {
+            width: 100%; border: none; cursor: pointer; font-family: inherit;
+            padding: 15px; border-radius: 14px; font-size: 15.5px; font-weight: 700; color:#fff;
+            background: linear-gradient(135deg, var(--primary-2), var(--primary));
+            box-shadow: 0 12px 24px -12px var(--glow);
+            transition: transform .12s, filter .2s, box-shadow .2s; margin-top: 8px;
+        }
+        button:hover { filter: brightness(1.05); }
+        button:active { transform: scale(.985); }
+
+        .switch { margin-top: 22px; font-size: 13.5px; color: var(--text-light); }
+        .switch b { color: var(--primary); cursor: pointer; font-weight: 700; }
+        .switch b:hover { text-decoration: underline; }
+
+        .error {
+            display:none; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--error);
+            background:#fef2f2; border:1px solid #fee2e2; padding:11px 13px; border-radius:12px; text-align:left;
+        }
+        .error.show { display:block; animation: shake .34s ease; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+        /* ====== LOADING ====== */
+        .loading { padding: 70px 30px; text-align:center; }
+        .spinner { width: 42px; height: 42px; margin: 0 auto 16px; border: 4px solid var(--border);
+            border-top-color: var(--primary); border-radius: 50%; animation: spin .85s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading p { color: var(--text-light); font-size: 14px; font-weight:600; margin:0; }
+
+        /* ====== HOME (logueado) ====== */
+        .topbar {
+            display:flex; align-items:center; justify-content:space-between; gap: 12px;
+            padding: 16px 18px; background: var(--surface);
+        }
+        .user { display:flex; align-items:center; gap: 11px; min-width:0; }
+        .avatar {
+            width: 42px; height: 42px; border-radius: 13px; flex-shrink:0;
+            display:grid; place-items:center; font-weight:800; font-size:17px; color:#fff;
+            background: linear-gradient(145deg, var(--primary-soft), var(--primary));
+        }
+        .user-meta { min-width:0; text-align:left; }
+        .user-hi { font-size: 11.5px; color: var(--text-faint); font-weight:600; line-height:1; }
+        .user-name { font-size: 15px; font-weight:800; letter-spacing:-0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+        .menu-wrap { position: relative; flex-shrink:0; }
+        .menu-btn {
+            width:38px; height:38px; padding:0; margin:0; border-radius:11px; color:var(--text-light);
+            background: var(--surface-2); box-shadow:none; display:grid; place-items:center; font-size:18px;
+        }
+        .menu-btn:hover { background: var(--border); filter:none; }
+        .menu {
+            position:absolute; top: 46px; right:0; min-width: 172px; z-index: 20;
+            background:#fff; border:1px solid var(--border); border-radius:14px; padding:6px;
+            box-shadow: 0 16px 34px -12px rgba(23,33,29,0.3); display:none;
+            transform-origin: top right; animation: pop .16s ease both;
+        }
+        .menu.open { display:block; }
+        @keyframes pop { from{opacity:0; transform:scale(.94)} to{opacity:1; transform:scale(1)} }
+        .menu button {
+            width:100%; text-align:left; background:none; color:var(--text); box-shadow:none; margin:0;
+            padding:11px 12px; border-radius:9px; font-size:14px; font-weight:600; display:flex; align-items:center; gap:9px;
+        }
+        .menu button:hover { background: var(--surface-2); filter:none; }
+        .menu button.danger { color: var(--error); }
+
+        .home-body { padding: 4px 18px 26px; }
+
+        /* Tarjeta principal: puntos + próximo premio juntos */
+        .balance {
+            border-radius: 22px; padding: 22px; color:#fff; position:relative; overflow:hidden;
+            background: linear-gradient(150deg, var(--primary-2), var(--primary-hover));
+            box-shadow: 0 18px 34px -18px var(--glow);
+        }
+        .balance::after { content:"☕"; position:absolute; right:-14px; bottom:-24px; font-size:110px; opacity:.12; transform:rotate(-10deg); }
+        .balance-label { font-size:11.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; opacity:.85; }
+        .balance-num { font-size:56px; font-weight:900; line-height:1; letter-spacing:-2px; margin: 4px 0 2px; }
+        .balance-unit { font-size:13px; font-weight:600; opacity:.85; }
+
+        .goal { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.22); position:relative; z-index:1; }
+        .goal-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:9px; }
+        .goal-label { font-size:12.5px; font-weight:700; opacity:.9; }
+        .goal-name { font-size:13px; font-weight:800; text-align:right; }
+        .goal-bar { height:8px; border-radius:20px; background: rgba(255,255,255,.25); overflow:hidden; }
+        .goal-bar > span { display:block; height:100%; border-radius:20px; background:#fff; width:0; transition: width .9s cubic-bezier(0.16,1,0.3,1); }
+        .goal-foot { font-size:12px; font-weight:600; opacity:.9; margin-top:8px; }
+
+        .hint-line { display:flex; align-items:center; gap:8px; justify-content:center;
+            font-size:12.5px; color:var(--text-light); font-weight:600; margin: 16px 4px 4px; }
+
+        .section { margin-top: 24px; }
+        .section-h { font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin: 0 2px 12px; }
+
+        .reward {
+            display:flex; align-items:center; gap:13px; padding:13px 14px; border-radius:16px;
+            background: var(--surface-2); border:1px solid var(--border); margin-bottom:10px;
+        }
+        .reward.ready { background:#f0fdf7; border-color:#c8f0dd; }
+        .reward-ic {
+            width:40px; height:40px; border-radius:12px; flex-shrink:0; display:grid; place-items:center; font-size:19px;
+            background:#fff; border:1px solid var(--border);
+        }
+        .reward.ready .reward-ic { background: var(--success); border-color: var(--success); }
+        .reward-mid { flex:1; min-width:0; }
+        .reward-name { font-size:14px; font-weight:700; line-height:1.2; }
+        .reward-mini { height:5px; border-radius:20px; background:var(--border); overflow:hidden; margin:7px 0 5px; }
+        .reward-mini > span { display:block; height:100%; border-radius:20px; background: linear-gradient(90deg,var(--primary-soft),var(--primary)); }
+        .reward.ready .reward-mini > span { background: var(--success); }
+        .reward-sub { font-size:11.5px; font-weight:600; color:var(--text-faint); }
+        .reward.ready .reward-sub { color: var(--success); }
+        .reward-pts { flex-shrink:0; font-size:12px; font-weight:800; color:var(--primary); background:#fff;
+            border:1px solid var(--border); padding:4px 10px; border-radius:20px; white-space:nowrap; }
+
+        .muted { font-size:13px; color:var(--text-faint); text-align:center; padding:16px; }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- CARGA -->
+        <div id="vistaCarga" class="view active">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Cargando tu perfil...</p>
+            </div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="vistaLogin" class="view">
+            <div class="auth">
+                <div class="brand">
+                    <div class="brand-mark">☕</div>
+                    <div class="brand-name">Buna <span>Café</span></div>
+                    <div class="brand-tag">Club de Beneficios</div>
+                </div>
+
+                <h1 class="auth-title">Bienvenido de nuevo</h1>
+                <p class="auth-sub">Ingresá para ver tus puntos y premios</p>
+
+                <div class="field">
+                    <label>Documento</label>
+                    <div class="row">
+                        <select id="logTipoDoc">
+                            <option value="DNI">DNI</option>
+                            <option value="Pasaporte">Pasap.</option>
+                            <option value="CUIT">CUIT</option>
+                        </select>
+                        <input type="text" id="logDoc" inputmode="numeric" placeholder="Número" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>PIN de 4 dígitos</label>
+                    <div class="pin-field">
+                        <input type="password" id="logPin" inputmode="numeric" maxlength="4" placeholder="••••" required>
+                        <button type="button" class="eye" data-target="logPin" aria-label="Mostrar PIN">👁️</button>
+                    </div>
+                </div>
+                <div id="errorLogin" class="error">Documento o PIN incorrectos.</div>
+
+                <button id="btnLogin">Ingresar</button>
+                <p class="switch">¿No tenés cuenta? <b onclick="cambiarVista('registro')">Registrate</b></p>
+            </div>
+        </div>
+
+        <!-- REGISTRO -->
+        <div id="vistaRegistro" class="view">
+            <div class="auth">
+                <div class="brand">
+                    <div class="brand-mark">☕</div>
+                    <div class="brand-name">Buna <span>Café</span></div>
+                    <div class="brand-tag">Club de Beneficios</div>
+                </div>
+
+                <h1 class="auth-title">Sumate al club</h1>
+                <p class="auth-sub">Creá tu cuenta en menos de un minuto</p>
+
+                <div class="field">
+                    <label>Documento</label>
+                    <div class="row">
+                        <select id="regTipoDoc">
+                            <option value="DNI">DNI</option>
+                            <option value="Pasaporte">Pasap.</option>
+                            <option value="CUIT">CUIT</option>
+                        </select>
+                        <input type="text" id="regDoc" inputmode="numeric" placeholder="Número">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Nombre</label>
+                    <input type="text" id="regNombre" placeholder="Ej: Lucas">
+                </div>
+                <div class="field">
+                    <label>Contacto</label>
+                    <div class="row">
+                        <select id="regTipoContacto">
+                            <option value="Celular">Celular</option>
+                            <option value="Email">Email</option>
+                        </select>
+                        <input type="number" id="regContacto" placeholder="Ej: 1123456789">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Fecha de nacimiento</label>
+                    <input type="date" id="regFechaNac" required>
+                </div>
+                <p class="note">🎁 La usamos para darte un beneficio en tu cumpleaños.</p>
+                <div class="field">
+                    <label>Creá tu PIN de 4 dígitos</label>
+                    <div class="pin-field">
+                        <input type="password" id="regPin" inputmode="numeric" maxlength="4" placeholder="••••">
+                        <button type="button" class="eye" data-target="regPin" aria-label="Mostrar PIN">👁️</button>
+                    </div>
+                </div>
+                <div id="errorRegistro" class="error"></div>
+
+                <button id="btnRegistrar">Crear mi cuenta</button>
+                <p class="switch">¿Ya tenés cuenta? <b onclick="cambiarVista('login')">Ingresá</b></p>
+            </div>
+        </div>
+
+        <!-- HOME -->
+        <div id="vistaResultado" class="view">
+            <div class="topbar">
+                <div class="user">
+                    <div class="avatar" id="resAvatar">B</div>
+                    <div class="user-meta">
+                        <div class="user-hi" id="resSaludo">Hola</div>
+                        <div class="user-name" id="resNombre">Cliente</div>
+                    </div>
+                </div>
+                <div class="menu-wrap">
+                    <button class="menu-btn" id="btnMenu" aria-label="Menú de cuenta">⋮</button>
+                    <div class="menu" id="menuCuenta">
+                        <button id="btnRefrescar">🔄 Actualizar</button>
+                        <button id="btnCerrarSesion" class="danger">↩ Cerrar sesión</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-body">
+                <div class="balance">
+                    <div class="balance-label">Puntos disponibles</div>
+                    <div class="balance-num" id="resPuntos">0</div>
+                    <div class="balance-unit">puntos</div>
+                    <div id="proximoPremio"></div>
+                </div>
+
+                <div class="hint-line">💳 Mostrá tu documento en la caja para sumar o canjear</div>
+
+                <div class="section">
+                    <div class="section-h">Todos los premios</div>
+                    <div id="contenedorPremios"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, get, set, child } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // ¡PEGÁ TU CONFIGURACIÓN DE FIREBASE ACÁ!
+        const firebaseConfig = {
+            apiKey: "AIzaSyBE6MjrxK-bLw-K2B4oA4jG26Hdyf_n4p0",
+            authDomain: "kogalpos-fidelizacion.firebaseapp.com",
+            databaseURL: "https://kogalpos-fidelizacion-default-rtdb.firebaseio.com",
+            projectId: "kogalpos-fidelizacion",
+            storageBucket: "kogalpos-fidelizacion.firebasestorage.app",
+            messagingSenderId: "189299503855",
+            appId: "1:189299503855:web:c2b067cd7dbd662741a11a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const VIEWS = ['vistaCarga', 'vistaLogin', 'vistaRegistro', 'vistaResultado'];
+        const VIEW_ID = { carga:'vistaCarga', login:'vistaLogin', registro:'vistaRegistro', resultado:'vistaResultado' };
+
+        // UI: Cambiar vistas
+        window.cambiarVista = function(vista) {
+            VIEWS.forEach(id => document.getElementById(id).classList.remove('active'));
+            document.getElementById('errorLogin').classList.remove('show');
+            document.getElementById('errorRegistro').classList.remove('show');
+            document.getElementById(VIEW_ID[vista]).classList.add('active');
+        };
+
+        function mostrarError(id, texto) {
+            const el = document.getElementById(id);
+            if (texto) el.innerText = texto;
+            el.classList.add('show');
+        }
+
+        // Mostrar / ocultar PIN
+        document.querySelectorAll('.eye').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                const showing = input.type === 'text';
+                input.type = showing ? 'password' : 'text';
+                btn.textContent = showing ? '👁️' : '🙈';
+            });
+        });
+
+        // Combo de contacto dinámico
+        document.getElementById('regTipoContacto').addEventListener('change', function() {
+            const c = document.getElementById('regContacto');
+            if (this.value === 'Email') { c.type = 'email'; c.placeholder = 'correo@ejemplo.com'; }
+            else { c.type = 'number'; c.placeholder = 'Ej: 1123456789'; }
+        });
+
+        // Menú de cuenta
+        const menu = document.getElementById('menuCuenta');
+        document.getElementById('btnMenu').addEventListener('click', (e) => {
+            e.stopPropagation();
+            menu.classList.toggle('open');
+        });
+        document.addEventListener('click', () => menu.classList.remove('open'));
+
+        function saludoHora() {
+            const h = new Date().getHours();
+            if (h >= 5 && h < 12) return 'Buenos días';
+            if (h >= 12 && h < 20) return 'Buenas tardes';
+            return 'Buenas noches'; // 20:00 – 04:59 (incluye la madrugada hasta las 5 AM)
+        }
+
+        function limpiarDocumento(doc) {
+            return doc.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        }
+
+        // --- SESIÓN AUTOMÁTICA ---
+        window.onload = async () => {
+            const docGuardado = localStorage.getItem('clienteDoc');
+            if (docGuardado) {
+                try {
+                    const snapshot = await get(child(ref(db), `clientes_web/${docGuardado}`));
+                    if (snapshot.exists()) {
+                        const d = snapshot.val();
+                        mostrarResultado(d.nombre, d.puntos);
+                    } else {
+                        localStorage.removeItem('clienteDoc');
+                        cambiarVista('login');
+                    }
+                } catch (e) { cambiarVista('login'); }
+            } else {
+                cambiarVista('login');
+            }
+        };
+
+        // --- LOGIN ---
+        document.getElementById('btnLogin').addEventListener('click', async () => {
+            const docCrudo = document.getElementById('logDoc').value.trim();
+            const pin = document.getElementById('logPin').value.trim();
+
+            if (!docCrudo || !pin) { mostrarError('errorLogin', "Completá todos los campos."); return; }
+
+            const docLimpio = limpiarDocumento(docCrudo);
+            cambiarVista('carga');
+
+            try {
+                const snapshot = await get(child(ref(db), `clientes_web/${docLimpio}`));
+                if (snapshot.exists()) {
+                    const d = snapshot.val();
+                    if (d.password === pin) {
+                        localStorage.setItem('clienteDoc', docLimpio);
+                        mostrarResultado(d.nombre, d.puntos);
+                    } else {
+                        cambiarVista('login');
+                        mostrarError('errorLogin', "PIN incorrecto.");
+                    }
+                } else {
+                    cambiarVista('login');
+                    mostrarError('errorLogin', "El documento no está registrado.");
+                }
+            } catch (e) {
+                cambiarVista('login');
+                mostrarError('errorLogin', "Error de conexión. Probá de nuevo.");
+            }
+        });
+        document.getElementById('logPin').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('btnLogin').click();
+        });
+
+        // --- REGISTRO ---
+        document.getElementById('btnRegistrar').addEventListener('click', async () => {
+            const tipoDoc = document.getElementById('regTipoDoc').value;
+            const docCrudo = document.getElementById('regDoc').value.trim();
+            const nombre = document.getElementById('regNombre').value.trim();
+            const tipoContacto = document.getElementById('regTipoContacto').value;
+            const valorContacto = document.getElementById('regContacto').value.trim();
+            const fechaNac = document.getElementById('regFechaNac').value;
+            const pin = document.getElementById('regPin').value.trim();
+
+            if (!docCrudo || !nombre || !valorContacto || !fechaNac || !pin) {
+                mostrarError('errorRegistro', "Todos los campos son obligatorios."); return;
+            }
+            if (!/^\d{4}$/.test(pin)) {
+                mostrarError('errorRegistro', "El PIN debe tener exactamente 4 dígitos."); return;
+            }
+
+            const docLimpio = limpiarDocumento(docCrudo);
+            cambiarVista('carga');
+
+            try {
+                const snapshot = await get(child(ref(db), `clientes_web/${docLimpio}`));
+                if (snapshot.exists()) {
+                    cambiarVista('registro');
+                    mostrarError('errorRegistro', "Este documento ya está registrado.");
+                    return;
+                }
+
+                const nuevoCliente = {
+                    tipoDocumento: tipoDoc,
+                    nroDocumento: docLimpio,
+                    nombre: nombre,
+                    fechaNacimiento: fechaNac,
+                    password: pin,
+                    puntos: 0
+                };
+                if (tipoContacto === 'Email') nuevoCliente.email = valorContacto;
+                else nuevoCliente.celular = valorContacto;
+
+                await set(ref(db, `clientes_web/${docLimpio}`), nuevoCliente);
+                localStorage.setItem('clienteDoc', docLimpio);
+                mostrarResultado(nombre, 0);
+            } catch (e) {
+                cambiarVista('registro');
+                mostrarError('errorRegistro', "Hubo un error al crear la cuenta.");
+            }
+        });
+
+        // Animación del contador
+        function animarPuntos(el, destino) {
+            const dur = 850, ini = performance.now();
+            (function frame(now) {
+                const t = Math.min((now - ini) / dur, 1);
+                el.innerText = Math.round(destino * (1 - Math.pow(1 - t, 3)));
+                if (t < 1) requestAnimationFrame(frame); else el.innerText = destino;
+            })(ini);
+        }
+
+        // --- HOME / PREMIOS ---
+        async function mostrarResultado(nombre, puntosUsuario) {
+            const puntos = Number(puntosUsuario) || 0;
+            document.getElementById('resSaludo').innerText = saludoHora();
+            document.getElementById('resNombre').innerText = nombre;
+            document.getElementById('resAvatar').innerText = (nombre || 'B').trim().charAt(0).toUpperCase();
+
+            const resPuntos = document.getElementById('resPuntos');
+            resPuntos.innerText = '0';
+
+            cambiarVista('resultado');
+            animarPuntos(resPuntos, puntos);
+
+            const cont = document.getElementById('contenedorPremios');
+            const goalBox = document.getElementById('proximoPremio');
+            cont.innerHTML = "<p class='muted'>Cargando premios...</p>";
+            goalBox.innerHTML = "";
+
+            try {
+                const snapshot = await get(child(ref(db), 'premios'));
+                if (!snapshot.exists()) {
+                    cont.innerHTML = "<p class='muted'>Todavía no hay premios configurados.</p>";
+                    return;
+                }
+
+                const premios = Object.values(snapshot.val())
+                    .sort((a, b) => (a.PuntosRequeridos || 0) - (b.PuntosRequeridos || 0));
+
+                // Próximo premio (dentro de la tarjeta de puntos)
+                const proximo = premios.find(p => (p.PuntosRequeridos || 0) > puntos);
+                if (proximo) {
+                    const falta = proximo.PuntosRequeridos - puntos;
+                    const pct = Math.min((puntos / proximo.PuntosRequeridos) * 100, 100);
+                    goalBox.innerHTML = `
+                        <div class="goal">
+                            <div class="goal-top">
+                                <span class="goal-label">🎯 Próximo premio</span>
+                                <span class="goal-name">${proximo.Descripcion}</span>
+                            </div>
+                            <div class="goal-bar"><span data-w="${pct}"></span></div>
+                            <div class="goal-foot">Te faltan ${falta} puntos</div>
+                        </div>`;
+                } else {
+                    goalBox.innerHTML = `
+                        <div class="goal">
+                            <div class="goal-top"><span class="goal-label">🎉 ¡Todo desbloqueado!</span></div>
+                            <div class="goal-foot">Ya podés canjear cualquier premio.</div>
+                        </div>`;
+                }
+
+                // Lista completa
+                cont.innerHTML = premios.map(p => {
+                    const req = p.PuntosRequeridos || 0;
+                    const falta = req - puntos;
+                    const pct = req > 0 ? Math.min((puntos / req) * 100, 100) : 100;
+                    const listo = pct >= 100;
+                    return `
+                        <div class="reward ${listo ? 'ready' : ''}">
+                            <div class="reward-ic">${listo ? '✓' : '🎁'}</div>
+                            <div class="reward-mid">
+                                <div class="reward-name">${p.Descripcion}</div>
+                                <div class="reward-mini"><span style="width:${pct}%"></span></div>
+                                <div class="reward-sub">${listo ? '¡Ya podés canjearlo!' : `Te faltan ${falta} pts`}</div>
+                            </div>
+                            <div class="reward-pts">${req} pts</div>
+                        </div>`;
+                }).join('');
+
+                // Animar la barra del próximo premio
+                requestAnimationFrame(() => {
+                    const bar = goalBox.querySelector('.goal-bar > span[data-w]');
+                    if (bar) bar.style.width = bar.dataset.w + '%';
+                });
+            } catch (e) {
+                cont.innerHTML = "<p class='muted' style='color:var(--error)'>No pudimos cargar los premios.</p>";
+            }
+        }
+
+        // --- ACCIONES DE CUENTA ---
+        document.getElementById('btnCerrarSesion').addEventListener('click', () => {
+            localStorage.removeItem('clienteDoc');
+            location.reload();
+        });
+        document.getElementById('btnRefrescar').addEventListener('click', () => location.reload());
+    </script>
+</body>
+</html>
